@@ -2,3 +2,10 @@
 .native-note{font-size:.72rem;line-height:1.4;color:var(--muted);margin:.2rem 0 0}
 
 .project-links{display:flex;flex-wrap:wrap;gap:.75rem 1.4rem;margin:1.5rem 0}.project-links a{color:#c7bdff;text-underline-offset:.2em}.project-links a:focus-visible{outline:2px solid #a5fff0;outline-offset:.2em}
+
+/* Compact catalog controls and on-demand thumbnail backing stores. */
+.thumbnail{display:block;width:100%;aspect-ratio:16/9;overflow:hidden}
+.thumbnail>canvas{width:100%;height:100%;object-fit:contain}
+.gallery{scrollbar-gutter:stable;overscroll-behavior:contain}
+.tabs .filter-reset{margin-inline-start:auto}
+.effect-note{font-size:.77rem;color:var(--muted);margin:0;align-self:end}
