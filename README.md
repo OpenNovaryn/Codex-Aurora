@@ -15,7 +15,7 @@ node scripts/serve.mjs --dry-run
 node scripts/serve.mjs
 ```
 
-Open `http://127.0.0.1:4173`. No package install, admin rights, account, secrets or backend are needed. Stop with Ctrl+C; remove the extracted folder and clear that site's browser storage to uninstall. Don't open `index.html` via `file://`: browser modules require HTTP.
+Open `http://127.0.0.1:4173`. No package install, admin rights, account, secrets or backend are needed. Stop with Ctrl+C; remove the extracted folder and clear that site's browser storage to uninstall. For a separate per-user Windows installation, use the included PowerShell installer; see the [installer guide](docs/installer.md). Portable mode remains available. Don't open `index.html` via `file://`: browser modules require HTTP.
 
 ![Actual animation capture](assets/demo.gif)
 
@@ -23,9 +23,9 @@ Open `http://127.0.0.1:4173`. No package install, admin rights, account, secrets
 
 ## What's in the preview
 
-- Ten original animated Canvas 2D scenes across five collections, with ASCII, Unicode, Braille, pixel and procedural effects. Light and dark scenes are available.
-- Responsive two-column gallery with live preview, search, filters, favorites, recent themes, random and shuffle. Apply changes only in Aurora.
-- Theme Studio with speed, intensity, opacity, density, glow, palette, and 0/15/30/60 FPS settings. Imported JSON describes a built-in scene, never executable code.
+- Fifty original animated Canvas 2D scenes across five collections, with ASCII, Unicode, Braille, pixel and procedural effects. Light and dark scenes are available.
+- Responsive two-column theme picker with live preview, search, filters, favorites, recent themes, random and shuffle. Apply changes only in Aurora.
+- Theme Studio with speed, intensity, opacity, density, glow, blur, saturation, palette, and 0/15/30/60 FPS settings. Imported JSON describes a built-in scene, never executable code.
 - Local persistence, static thumbnails, reduced-motion support, and no animation while the page is hidden. No telemetry.
 
 ## Codex compatibility
@@ -36,7 +36,7 @@ Open `http://127.0.0.1:4173`. No package install, admin rights, account, secrets
 | Codex Desktop | Copy colors; manually set Appearance | Static only, no native animated wallpaper, embedded picker, or import format promised |
 | Codex CLI | Export .tmTheme; place manually in the themes directory | Static syntax colors only, not terminal UI or wallpaper |
 
-See [compatibility and setup](docs/compatibility.md), [architecture](ARCHITECTURE.md), [changelog](CHANGELOG.md), [theme contribution guide](docs/themes.md), and [security policy](SECURITY.md).
+See [compatibility and setup](docs/compatibility.md), [Windows installer guide](docs/installer.md), [50-theme catalog](docs/themes.md#theme-collection-050), [architecture](ARCHITECTURE.md), [changelog](CHANGELOG.md), [theme contribution guide](docs/themes.md), and [security policy](SECURITY.md).
 
 ```sh
 npm run check

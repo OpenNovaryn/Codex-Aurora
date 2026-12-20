@@ -1,3 +1,8 @@
+import {rows as natureOcean} from './nature-ocean.mjs';
+import {rows as space} from './space.mjs';
+import {rows as cyber} from './cyberpunk.mjs';
+import {rows as ambient} from './ambient.mjs';
+
 // SPDX-License-Identifier: MIT
 // Original procedural artwork for Codex Aurora. No external resources.
 const TAU = 2 * Math.PI;
@@ -201,6 +206,7 @@ function infinity(c,w,h,t,p,d) {
   }
 }
 const source = [
+  ...natureOcean, ...space, ...cyber, ...ambient,
   ['aurora-borealis','Aurora Borealis','Nature','dark','Procedural light ribbons above a field of stars.', ['#070F27','#101D3A','#438AE9','#73FBD3'],aurora,'Canvas'],
   ['sakura-garden','Sakura Garden','Nature','light','Isolated petals tumble below an ink-painted branch.', ['#FFE8EC','#F4B9CD','#AD597B','#E876A4'],sakura,'Canvas'],
   ['firefly-forest','Firefly Forest','Nature','dark','Tiny points of light over forest silhouettes.', ['#061B20','#174244','#80C168','#DCFCA4'],firefly,'Unicode'],
@@ -212,8 +218,22 @@ const source = [
   ['tokyo-neon','Tokyo Neon','Cyberpunk','dark','A pixel skyline under a rose-colored moon.', ['#0C102A','#2D1B51','#F157A5','#49E3F9'],city,'Pixel Blocks'],
   ['novaryn-infinity','Novaryn Infinity','Ambient & Artistic','dark','Pulses of Braille trace a glowing infinity sign.', ['#0A1424','#161A38','#8A85E9','#59EBD3'],infinity,'Braille'],
 ];
-export const scenes = Object.freeze(source.map(([id,name,category,mode,description,palette,render,renderer]) =>
-  Object.freeze({id,name,category,mode,description,palette:Object.freeze(palette),render,renderer,author:'OpenNovaryn',license:'MIT'})));
+const collectionOrder = new Map([
+  'aurora-borealis', 'sakura-garden', 'bamboo-forest', 'firefly-forest', 'windy-meadow',
+  'autumn-symphony', 'zen-garden', 'lavender-dreams', 'snowy-mountains', 'cloud-paradise',
+  'koi-sanctuary', 'jellyfish-abyss', 'coral-kingdom', 'ocean-midnight', 'paper-boats',
+  'tropical-lagoon', 'bioluminescence', 'deep-sea', 'morning-tide', 'underwater-ruins',
+  'spiral-galaxy', 'black-hole', 'cosmic-nebula', 'shooting-stars', 'lunar-eclipse',
+  'saturn-rings', 'interstellar', 'quantum-field', 'celestial-orbit', 'cosmic-ocean',
+  'matrix-protocol', 'tokyo-neon', 'digital-storm', 'hacker-terminal', 'cyber-skyline',
+  'neon-district', 'signal-glitch', 'blueprint', 'retro-grid', 'ai-core',
+  'night-rain', 'sky-lantern-festival', 'candlelight', 'ember-dunes', 'volcano',
+  'swirling-night', 'midnight-library', 'cozy-cafe', 'crystal-palace', 'novaryn-infinity',
+].map((id, rank) => [id, rank]));
+export const scenes = Object.freeze(source.sort((a,b) =>
+  (collectionOrder.get(a[0]) ?? Infinity) - (collectionOrder.get(b[0]) ?? Infinity)
+).map(([id,name,category,mode,description,palette,render,renderer]) =>
+  Object.freeze({id,name,category,mode,description,palette:Object.freeze(palette.map(color => color.toUpperCase())),render,renderer,author:'OpenNovaryn',license:'MIT'})));
 const byId = new Map(scenes.map((s) => [s.id,s]));
 const colorPattern = /^#[\da-fA-F]{6}$/;
 const clamp = (n, min, max, base) => Number.isFinite(n) ? Math.min(max,Math.max(min,n)) : base;

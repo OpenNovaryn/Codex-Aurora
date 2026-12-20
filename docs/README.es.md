@@ -8,6 +8,6 @@ Estudio independiente de temas animados de OpenNovaryn AI Studio bajo la licenci
 
 Abre la [galería](https://opennovaryn.github.io/Codex-Aurora/) o consulta las [descargas](https://github.com/OpenNovaryn/Codex-Aurora/releases). Para usarlo localmente, extrae el archivo, ejecuta `node scripts/serve.mjs` con Node.js 22+ y abre `http://127.0.0.1:4173`. `--dry-run` comprueba los archivos; Ctrl+C detiene el servidor. Borra la carpeta y los datos del sitio para desinstalar.
 
-Incluye diez temas animados originales, vista previa, filtros, favoritos, paletas y archivos JSON. En Codex Desktop los colores se aplican manualmente; el archivo `.tmTheme` solo cambia el resaltado de sintaxis de la CLI. No modifica Codex ni necesita permisos de administrador.
+Incluye cincuenta temas animados originales, vista previa, filtros, favoritos, paletas y archivos JSON. En Codex Desktop los colores se aplican manualmente; el archivo `.tmTheme` solo cambia el resaltado de sintaxis de la CLI. No modifica Codex ni necesita permisos de administrador.
 
-[Compatibilidad](compatibility.md) · [Contribuir temas](themes.md) · [Cambios](../CHANGELOG.md)
+[Instalador de Windows](installer.md) · [Catálogo](themes.md#theme-collection-050) · [Compatibilidad](compatibility.md) · [Contribuir temas](themes.md) · [Cambios](../CHANGELOG.md)

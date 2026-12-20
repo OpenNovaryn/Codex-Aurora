@@ -21,3 +21,6 @@ jobs:
       - run: npm run check
       - run: npm test
       - run: node scripts/serve.mjs --dry-run
+      - if: runner.os == 'Windows'
+        shell: pwsh
+        run: ./scripts/test-installer.ps1

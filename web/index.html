@@ -42,6 +42,8 @@
 <div class="adjust">
 <label>Theme name<input id="theme-name" maxlength="64" type="text" autocomplete="off"></label>
 <label>Performance<select id="fps"><option value="0">Static</option><option value="15">Eco · 15 FPS</option><option value="30">Balanced · 30 FPS</option><option value="60">Ultra · 60 FPS cap</option></select></label>
+<label>Quick look<select id="effect-preset"><option value="custom">Custom</option><option value="original">Original</option><option value="soft">Soft focus</option><option value="vivid">Vivid</option><option value="mono">Monochrome</option></select></label>
+<p class="effect-note">Looks adjust only the wallpaper. Text and controls stay sharp.</p>
 <div id="sliders" class="sliders"></div>
 <fieldset><legend>Scene palette</legend><div id="palette" class="row"></div><button id="reset-palette" type="button">Original colors</button></fieldset>
 </div>
@@ -53,13 +55,16 @@
 <div class="filters">
 <label>Category<select id="category"><option value="">All categories</option></select></label>
 <label>Appearance<select id="appearance"><option value="">Light &amp; dark</option><option value="light">Light</option><option value="dark">Dark</option></select></label>
+<label>Renderer<select id="renderer"><option value="">All renderers</option></select></label>
+<label>Sort themes<select id="theme-sort"><option value="">Collection order</option><option value="az">Name A–Z</option><option value="za">Name Z–A</option></select></label>
 </div>
 <div class="row tabs" aria-label="Theme collection">
 <button data-view="all" aria-pressed="true" type="button">All</button>
 <button data-view="favorites" aria-pressed="false" type="button">Favorites</button>
 <button data-view="recent" aria-pressed="false" type="button">Recent</button>
+<button id="clear-filters" type="button" class="filter-reset">Reset filters</button>
 </div>
-<div id="gallery" class="gallery"></div>
+<div id="gallery" class="gallery" tabindex="0" role="region" aria-label="Scrollable theme gallery"></div>
 <div class="picker-foot">
 <div class="row"><button id="import" type="button">Import JSON</button><button id="export" type="button">Export JSON</button></div>
 <div class="row"><button id="disable" type="button">Disable</button><button id="restore" type="button">Restore defaults</button></div>

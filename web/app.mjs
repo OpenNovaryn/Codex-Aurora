@@ -42,7 +42,47 @@ let time = 0;
 let lastFrame = null;
 let width = 1;
 let height = 1;
-const thumbs = new Map();
+const GALLERY = $('gallery');
+const THUMB_WIDTH = 160;
+const THUMB_HEIGHT = 90;
+let thumbnailObserver = null;
+const looks = Object.freeze({
+  original: { blur: 0, saturation: 1 },
+  soft: { blur: 4, saturation: .75 },
+  vivid: { blur: 0, saturation: 1.55 },
+  mono: { blur: 0, saturation: 0 },
+});
+
+function showThumbnail(target) {
+  if (target.firstChild) return;
+  const thumb = document.createElement('canvas');
+  thumb.width = THUMB_WIDTH;
+  thumb.height = THUMB_HEIGHT;
+  const targetCtx = thumb.getContext('2d');
+  if (targetCtx) drawScene(targetCtx, target.dataset.thumbnail, THUMB_WIDTH, THUMB_HEIGHT, 3, { density: .65 });
+  target.append(thumb);
+}
+
+function connectThumbnails() {
+  const targets = GALLERY.querySelectorAll('[data-thumbnail]');
+  if (!('IntersectionObserver' in window)) {
+    for (const target of targets) showThumbnail(target);
+    return;
+  }
+  thumbnailObserver?.disconnect();
+  thumbnailObserver = new IntersectionObserver(entries => {
+    for (const entry of entries) {
+      if (!entry.target.isConnected) continue;
+      if (entry.isIntersecting) showThumbnail(entry.target);
+      else if (entry.target.firstChild) {
+        entry.target.firstChild.width = 0;
+        entry.target.firstChild.height = 0;
+        entry.target.replaceChildren();
+      }
+    }
+  });
+  for (const target of targets) thumbnailObserver.observe(target);
+}
 
 function announce(message) {
   $('feedback').textContent = message;
@@ -94,9 +134,18 @@ function animate(ms) {
   raf = requestAnimationFrame(animate);
 }
 
+function applyCanvasEffects() {
+  const { blur = 0, saturation = 1, opacity } = preview.settings;
+  canvas.style.opacity = String(opacity);
+  canvas.style.filter = blur || saturation !== 1 ? 'blur(' + blur + 'px) saturate(' + saturation + ')' : '';
+  $('effect-preset').value = Object.keys(looks).find(key =>
+    looks[key].blur === blur && looks[key].saturation === saturation
+  ) ?? 'custom';
+}
+
 function refresh() {
   $('motion-label').textContent = frameMode();
-  canvas.style.opacity = String(preview.settings.opacity);
+  applyCanvasEffects();
   if (raf !== null) cancelAnimationFrame(raf);
   raf = null;
   lastFrame = null;
@@ -148,13 +197,18 @@ function filteredScenes() {
   const query = $('search').value.trim().toLowerCase();
   const category = $('category').value;
   const appearance = $('appearance').value;
+  const renderer = $('renderer').value;
+  const sort = $('theme-sort').value;
   const source = view === 'recent' ? state.recent.map(id => catalog.get(id)) : scenes;
-  return source.filter(scene =>
+  const results = source.filter(scene =>
     (view !== 'favorites' || state.favorites.includes(scene.id)) &&
     (!category || scene.category === category) &&
     (!appearance || scene.mode === appearance) &&
-    (!query || [scene.name, scene.category, scene.description].join(' ').toLowerCase().includes(query))
+    (!renderer || scene.renderer === renderer) &&
+    (!query || [scene.name, scene.category, scene.description, scene.renderer, scene.mode].join(' ').toLowerCase().includes(query))
   );
+  if (sort) results.sort((a, b) => (sort === 'az' ? 1 : -1) * a.name.localeCompare(b.name));
+  return results;
 }
 
 function setFavorite(id, button) {
@@ -194,19 +248,15 @@ function drawGallery() {
     pick.className = 'pick';
     pick.dataset.scene = scene.id;
     pick.addEventListener('click', () => choose(makeTheme(scene), 'Previewing ' + scene.name + '. Select Apply in Aurora to keep it.'));
-    let thumb = thumbs.get(scene.id);
-    if (!thumb) {
-      thumb = document.createElement('canvas');
-      thumb.width = 256; thumb.height = 144;
-      const target = thumb.getContext('2d');
-      if (target) drawScene(target, scene.id, 256, 144, 3, { density: .65 });
-      thumb.setAttribute('aria-hidden', 'true');
-      thumbs.set(scene.id, thumb);
-    }
+    const thumb = document.createElement('span');
+    thumb.className = 'thumbnail';
+    thumb.dataset.thumbnail = scene.id;
+    thumb.style.backgroundColor = scene.palette[0];
+    thumb.setAttribute('aria-hidden', 'true');
     const name = document.createElement('strong');
     const tag = document.createElement('small');
     name.textContent = scene.name;
-    tag.textContent = scene.category + ' · ' + scene.mode;
+    tag.textContent = scene.category + ' · ' + scene.renderer + ' · ' + scene.mode;
     pick.append(thumb, name, tag);
     const heart = document.createElement('button');
     heart.type = 'button';
@@ -219,7 +269,9 @@ function drawGallery() {
     tile.append(pick, heart);
     nodes.push(tile);
   }
-  $('gallery').replaceChildren(...nodes);
+  GALLERY.replaceChildren(...nodes);
+  GALLERY.scrollTop = 0;
+  connectThumbnails();
   updateSelection();
 }
 
@@ -241,10 +293,11 @@ function scheduleRotation() {
 }
 
 const controls = new Map();
-for (const [key, name, low, high] of [
+for (const [key, name, low, high, step = .05] of [
   ['speed', 'Animation speed', .25, 3], ['intensity', 'Intensity', 0, 1.5],
   ['opacity', 'Wallpaper opacity', 0, 1], ['density', 'Particle density', 0, 1.5],
-  ['glow', 'Glow', 0, 1.5],
+  ['glow', 'Glow', 0, 1.5], ['blur', 'Blur (px)', 0, 8, .25],
+  ['saturation', 'Saturation', 0, 2],
 ]) {
   const label = document.createElement('label');
   const title = document.createElement('span');
@@ -252,13 +305,13 @@ for (const [key, name, low, high] of [
   const value = document.createElement('span'); value.className = 'slider-value';
   const control = document.createElement('input');
   control.type = 'range';
-  control.min = low; control.max = high; control.step = .05;
+  control.min = low; control.max = high; control.step = step;
   control.setAttribute('aria-label', name);
   control.addEventListener('input', () => {
     preview = { ...preview, settings: { ...preview.settings, [key]: Number(control.value) } };
     value.textContent = control.value;
-    if (key === 'opacity') canvas.style.opacity = control.value;
-    if (!preview.settings.fps || paused || reduced.matches) refresh();
+    if (['opacity', 'blur', 'saturation'].includes(key)) applyCanvasEffects();
+    else if (!preview.settings.fps || paused || reduced.matches) refresh();
   });
   label.append(title, control, value); $('sliders').append(label);
   controls.set(key, { control, value });
@@ -278,8 +331,28 @@ const colors = Array.from({ length: 4 }, (_, i) => {
 for (const name of [...new Set(scenes.map(scene => scene.category))].sort()) {
   $('category').add(new Option(name, name));
 }
+for (const name of [...new Set(scenes.map(scene => scene.renderer))].filter(Boolean).sort()) {
+  $('renderer').add(new Option(name, name));
+}
 $('search').addEventListener('input', drawGallery);
-for (const id of ['category', 'appearance']) $(id).addEventListener('change', drawGallery);
+const filters = ['category', 'appearance', 'renderer', 'theme-sort'];
+for (const id of filters) $(id).addEventListener('change', drawGallery);
+$('clear-filters').addEventListener('click', () => {
+  $('search').value = '';
+  for (const id of filters) $(id).value = '';
+  drawGallery();
+  $('search').focus();
+});
+$('effect-preset').addEventListener('change', () => {
+  const effects = looks[$('effect-preset').value];
+  if (!effects) return;
+  preview = { ...preview, settings: { ...preview.settings, ...effects } };
+  for (const [key, value] of Object.entries(effects)) {
+    const { control, value: output } = controls.get(key);
+    output.textContent = control.value = String(value);
+  }
+  applyCanvasEffects();
+});
 for (const button of document.querySelectorAll('[data-view]')) {
   button.addEventListener('click', () => {
     view = button.dataset.view;

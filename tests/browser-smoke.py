@@ -24,7 +24,7 @@ with sync_playwright() as pw:
         page.on("request",lambda r: requests.append(r.url))
         page.goto(base,wait_until="networkidle")
         page.locator("#theme-count").wait_for()
-        page.wait_for_function("document.querySelectorAll('[data-scene]').length===10")
+        page.wait_for_function("document.querySelectorAll('[data-scene]').length===50")
         assert page.title().startswith("Codex Aurora")
         canvas=page.locator("#main-canvas")
         get_frame=lambda: canvas.evaluate("(c)=>c.toDataURL()")
@@ -47,6 +47,25 @@ with sync_playwright() as pw:
           delete document.hidden;
           document.dispatchEvent(new Event('visibilitychange'));
         }""")
+        assert page.locator('#gallery canvas').count() < 50
+        page.select_option('#category','Ocean')
+        assert page.locator('[data-scene]').count()==10
+        page.select_option('#theme-sort','az')
+        titles=page.locator('[data-scene] strong').all_inner_texts()
+        assert titles==sorted(titles,key=str.casefold)
+        page.locator('#clear-filters').click()
+        page.select_option('#renderer','ASCII')
+        assert 0 < page.locator('[data-scene]').count() < 50
+        page.locator('#clear-filters').click()
+        page.locator('#studio summary').click()
+        page.select_option('#effect-preset','soft')
+        assert canvas.evaluate("c=>c.style.filter")=='blur(4px) saturate(0.75)'
+        assert page.locator('#scene-name').evaluate("x=>x.style.filter")==''
+        page.select_option('#effect-preset','mono')
+        assert 'saturate(0)' in canvas.evaluate("c=>c.style.filter")
+        page.select_option('#effect-preset','original')
+        assert canvas.evaluate("c=>c.style.filter")==''
+        page.locator('#studio summary').click()
         ids=page.locator("[data-scene]").evaluate_all("nodes=>nodes.map(n=>n.dataset.scene)")
         for identifier in ids:
             page.locator(f'[data-scene="{identifier}"]').click()
@@ -123,7 +142,7 @@ with sync_playwright() as pw:
             has_touch=True,device_scale_factor=2,is_mobile=True)
         page=mobile.new_page()
         page.goto(base,wait_until="networkidle")
-        page.wait_for_function("document.querySelectorAll('[data-scene]').length===10")
+        page.wait_for_function("document.querySelectorAll('[data-scene]').length===50")
         assert page.locator("#motion-label").inner_text()=="Reduced motion"
         assert page.locator("#pause").is_disabled()
         assert page.evaluate("document.documentElement.scrollWidth <= window.innerWidth")

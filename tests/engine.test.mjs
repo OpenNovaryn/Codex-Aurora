@@ -4,7 +4,9 @@ import { drawScene, scenes } from '../web/engine.mjs';
 
 function record(id, w, h, t, options) {
   const output = [];
-  const methods = new Set(['save','restore','beginPath','ellipse','fill','moveTo','lineTo','closePath','stroke','fillRect','translate','rotate','fillText']);
+  let properties = {globalAlpha:1};
+  const stack = [];
+  const methods = new Set(['save','restore','beginPath','clip','ellipse','arc','arcTo','rect','roundRect','quadraticCurveTo','bezierCurveTo','strokeRect','clearRect','scale','setLineDash','fill','moveTo','lineTo','closePath','stroke','fillRect','translate','rotate','fillText']);
   const validate = (name, args) => {
     for (const a of args) if (typeof a === 'number') assert.ok(Number.isFinite(a), name);
     if (name === 'ellipse') assert.ok(args[2]>=0 && args[3]>=0);
@@ -12,20 +14,28 @@ function record(id, w, h, t, options) {
   };
   const context = new Proxy({}, {
     get(_, key) {
-      if (key==='createLinearGradient') return (...args) => {
+      if (Object.hasOwn(properties, key)) return properties[key];
+      if (key==='save') return () => { stack.push({...properties}); validate(key,[]); };
+      if (key==='restore') return () => { assert.ok(stack.length); properties=stack.pop(); validate(key,[]); };
+      if (['createLinearGradient','createRadialGradient','createConicGradient'].includes(key)) return (...args) => {
         validate(key,args); return { addColorStop:(...a)=>validate('stop',a) };
       };
       if (methods.has(key)) return (...args)=>validate(key,args);
       assert.fail('Unexpected Canvas method: '+String(key));
     },
-    set(_,k,value) { validate(k,[typeof value==='object' ? 'gradient' : value]); return true; },
+    set(_,k,value) { properties[k]=value; validate(k,[typeof value==='object' ? 'gradient' : value]); return true; },
   });
   drawScene(context,id,w,h,t,options);
+  assert.equal(stack.length,0);
   return output;
 }
-test('ten unique trusted scenes, documented modes, valid palettes',()=>{
-  assert.equal(scenes.length,10);
-  assert.equal(new Set(scenes.map(s=>s.id)).size,10);
+test('fifty unique trusted scenes, documented modes, valid palettes',()=>{
+  assert.equal(scenes.length,50);
+  for (const category of ['Nature','Ocean','Space','Cyberpunk','Ambient & Artistic']) {
+    assert.equal(scenes.filter(s=>s.category===category).length,10);
+  }
+  assert.deepEqual(scenes.map(s=>s.id), ["aurora-borealis", "sakura-garden", "bamboo-forest", "firefly-forest", "windy-meadow", "autumn-symphony", "zen-garden", "lavender-dreams", "snowy-mountains", "cloud-paradise", "koi-sanctuary", "jellyfish-abyss", "coral-kingdom", "ocean-midnight", "paper-boats", "tropical-lagoon", "bioluminescence", "deep-sea", "morning-tide", "underwater-ruins", "spiral-galaxy", "black-hole", "cosmic-nebula", "shooting-stars", "lunar-eclipse", "saturn-rings", "interstellar", "quantum-field", "celestial-orbit", "cosmic-ocean", "matrix-protocol", "tokyo-neon", "digital-storm", "hacker-terminal", "cyber-skyline", "neon-district", "signal-glitch", "blueprint", "retro-grid", "ai-core", "night-rain", "sky-lantern-festival", "candlelight", "ember-dunes", "volcano", "swirling-night", "midnight-library", "cozy-cafe", "crystal-palace", "novaryn-infinity"]);
+  assert.equal(new Set(scenes.map(s=>s.id)).size,50);
   assert.ok(new Set(scenes.map(s=>s.renderer)).size>=6);
   for(const s of scenes){
     assert.equal(s.palette.length,4);

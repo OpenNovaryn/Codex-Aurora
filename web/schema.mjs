@@ -1,10 +1,10 @@
 // Theme data is declarative JSON; effect identifiers only select bundled renderers.
 export const MAX_THEME_BYTES = 16 * 1024;
 export const defaultSettings = Object.freeze({
-  speed: 1, intensity: 1, opacity: 1, density: 1, glow: 1, fps: 30,
+  speed: 1, intensity: 1, opacity: 1, density: 1, glow: 1, blur: 0, saturation: 1, fps: 30,
 });
 const ranges = Object.freeze({
-  speed: [0.25, 3], intensity: [0, 1.5], opacity: [0, 1], density: [0, 1.5], glow: [0, 1.5],
+  speed: [0.25, 3], intensity: [0, 1.5], opacity: [0, 1], density: [0, 1.5], glow: [0, 1.5], blur: [0, 8], saturation: [0, 2],
 });
 function record(input, keys) {
   if (!input || typeof input !== 'object' || Array.isArray(input) ||

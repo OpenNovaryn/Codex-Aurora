@@ -34,3 +34,14 @@ test('normalizes exactly four hex colors and does not mutate theme input', () =>
   assert.equal(validateTheme(input,allowed).palette[0], '#AABBCC');
   assert.equal(input.palette[0], '#aabbcc');
 });
+
+test('legacy v1 themes get transparent defaults and new effects stay bounded', () => {
+  const old = validateTheme(valid, allowed);
+  assert.equal(old.settings.blur, 0);
+  assert.equal(old.settings.saturation, 1);
+  const effects = validateTheme({...valid,settings:{blur:8,saturation:2}}, allowed).settings;
+  assert.equal(effects.blur, 8);
+  assert.equal(effects.saturation, 2);
+  for (const settings of [{blur:-1}, {blur:9}, {saturation:2.01}, {saturation:'1'}])
+    assert.throws(() => validateTheme({...valid,settings}, allowed));
+});

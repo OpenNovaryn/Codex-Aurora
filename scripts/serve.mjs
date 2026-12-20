@@ -5,7 +5,7 @@ const content = new Map([
   ['/', ['index.html', 'text/html; charset=utf-8']],
   ['/index.html', ['index.html', 'text/html; charset=utf-8']],
   ['/style.css', ['style.css', 'text/css; charset=utf-8']],
-  ...['app','engine','schema','codex-adapter'].map(x => ['/'+x+'.mjs',[x+'.mjs','text/javascript; charset=utf-8']]),
+  ...['app','engine','schema','codex-adapter','nature-ocean','space','cyberpunk','ambient'].map(x => ['/'+x+'.mjs',[x+'.mjs','text/javascript; charset=utf-8']]),
   ['/logo.svg', ['logo.svg','image/svg+xml']],
 ]);
 const headers = {
