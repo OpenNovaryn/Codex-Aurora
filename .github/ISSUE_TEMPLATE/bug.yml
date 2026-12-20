@@ -1,0 +1,16 @@
+name: Bug report
+description: Report an Aurora issue
+body:
+  - type: input
+    id: environment
+    attributes:
+      label: Aurora version, browser, OS
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps and expected behavior
+      description: Do not include tokens, conversation content, or private source code.
+    validations:
+      required: true

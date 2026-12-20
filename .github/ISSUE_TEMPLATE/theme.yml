@@ -1,0 +1,10 @@
+name: Theme proposal
+description: Propose an original theme
+body:
+  - type: textarea
+    id: idea
+    attributes:
+      label: Scene, movement and rendering technique
+      description: Describe originality, accessibility and suggested palette.
+    validations:
+      required: true

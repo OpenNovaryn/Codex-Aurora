@@ -1,0 +1,14 @@
+{
+  "name": "codex-aurora",
+  "version": "0.1.0-alpha.1",
+  "private": true,
+  "license": "MIT",
+  "description": "Original animated theme studio and static Codex palette companion",
+  "type":"module",
+  "engines": {"node": ">=22"},
+  "scripts": {
+    "start": "node scripts/serve.mjs",
+    "check": "node scripts/check.mjs",
+    "test": "node --test"
+  }
+}
