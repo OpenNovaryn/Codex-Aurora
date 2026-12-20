@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="dark">
+<meta name="description" content="Codex Aurora, an independent animated theme companion by OpenNovaryn.">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'">
+<title>Codex Aurora · OpenNovaryn</title>
+<link rel="stylesheet" href="./style.css">
+<script type="module" src="./app.mjs"></script>
+</head>
+<body>
+<header class="mast">
+<a class="wordmark" href="./" aria-label="Codex Aurora home"><span class="mark" aria-hidden="true">✧</span> Codex<span class="accent">Aurora</span></a>
+<span class="independent">INDEPENDENT COMPANION</span>
+</header>
+<main>
+<section class="hero" aria-labelledby="heading">
+<p class="eyebrow">OPENNOVARYN / THEME LAB</p>
+<h1 id="heading">Bring your coding<br>workspace to <em>life.</em></h1>
+<p>Original animated worlds, rendered locally. Preview one and make it your own. Aurora runs separately and doesn't modify Codex.</p>
+</section>
+<div class="workspace">
+<section class="stage-section" aria-labelledby="scene-name">
+<div class="stage-top"><p class="eyebrow">◈ &nbsp; LIVE PREVIEW</p><span id="motion-label" class="tag">Loading</span></div>
+<div class="stage" id="stage">
+<canvas id="main-canvas" aria-label="Animated preview of the selected theme" role="img"></canvas>
+<div class="preview-name">
+<p class="eyebrow" id="scene-category">COLLECTION</p>
+<h2 id="scene-name">Aurora</h2>
+<p id="scene-description"></p>
+</div>
+</div>
+<div class="stage-toolbar">
+<div class="row"><button id="pause" type="button" aria-pressed="false">Pause</button><button id="random" type="button">Random</button><button id="shuffle" type="button" aria-pressed="false">Shuffle</button></div>
+<button class="primary" id="apply" type="button">Apply in Aurora</button>
+</div>
+<p class="feedback" id="feedback" role="status"></p>
+<details id="studio">
+<summary>Theme Studio <span class="muted">Customize your preview</span></summary>
+<div class="adjust">
+<label>Theme name<input id="theme-name" maxlength="64" type="text" autocomplete="off"></label>
+<label>Performance<select id="fps"><option value="0">Static</option><option value="15">Eco · 15 FPS</option><option value="30">Balanced · 30 FPS</option><option value="60">Ultra · 60 FPS cap</option></select></label>
+<div id="sliders" class="sliders"></div>
+<fieldset><legend>Scene palette</legend><div id="palette" class="row"></div><button id="reset-palette" type="button">Original colors</button></fieldset>
+</div>
+</details>
+</section>
+<aside class="picker" aria-labelledby="picker-heading">
+<div class="panel-title"><div><p class="eyebrow">THE COLLECTION</p><h2 id="picker-heading">Themes</h2></div><output id="theme-count" aria-live="polite"></output></div>
+<label class="search">Search themes<input id="search" type="search" placeholder="Try aurora, neon, ocean…" autocomplete="off"></label>
+<div class="filters">
+<label>Category<select id="category"><option value="">All categories</option></select></label>
+<label>Appearance<select id="appearance"><option value="">Light &amp; dark</option><option value="light">Light</option><option value="dark">Dark</option></select></label>
+</div>
+<div class="row tabs" aria-label="Theme collection">
+<button data-view="all" aria-pressed="true" type="button">All</button>
+<button data-view="favorites" aria-pressed="false" type="button">Favorites</button>
+<button data-view="recent" aria-pressed="false" type="button">Recent</button>
+</div>
+<div id="gallery" class="gallery"></div>
+<div class="picker-foot">
+<div class="row"><button id="import" type="button">Import JSON</button><button id="export" type="button">Export JSON</button></div>
+<div class="row"><button id="disable" type="button">Disable</button><button id="restore" type="button">Restore defaults</button></div>
+<div class="row"><button id="export-cli" type="button">Export CLI .tmTheme</button><button id="desktop-colors" type="button">Copy colors</button></div>
+<p class="native-note">Static syntax and manual color reference only. These controls never modify Codex.</p>
+<input id="file" type="file" accept=".json,application/json" hidden>
+</div>
+</aside>
+</div>
+<noscript>Enable JavaScript to use the local theme engine.</noscript>
+<nav class="project-links" aria-label="Project resources">
+<a href="https://github.com/OpenNovaryn/Codex-Aurora">GitHub</a>
+<a href="https://github.com/OpenNovaryn/Codex-Aurora/blob/main/docs/compatibility.md">Install &amp; compatibility</a>
+<a href="https://github.com/OpenNovaryn/Codex-Aurora/releases">Download</a>
+<a href="https://github.com/OpenNovaryn/Codex-Aurora/blob/main/CHANGELOG.md">Changelog</a>
+<a href="https://github.com/OpenNovaryn/Codex-Aurora/blob/main/CONTRIBUTING.md">Contribute</a>
+</nav>
+</main>
+<footer><span>© OpenNovaryn AI Studio · MIT</span><span>Unofficial · Not affiliated with OpenAI</span></footer>
+</body></html>
